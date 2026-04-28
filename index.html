@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>展厅样品目录 | 每张图片可独立调节裁剪区域</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #1e293b;
+            line-height: 1.4;
+        }
+
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e9edf2;
+        }
+        .logo-area h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2c3e66, #1e4a76);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .logo-area p {
+            font-size: 0.85rem;
+            color: #5b6e8c;
+            margin-top: 4px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.8rem;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #2c3e66;
+            font-weight: 500;
+            transition: 0.2s;
+            font-size: 1rem;
+            cursor: pointer;
+            padding-bottom: 6px;
+        }
+        .nav-links a:hover {
+            color: #1e88e5;
+        }
+        .nav-links a.active {
+            color: #1e88e5;
+            border-bottom: 2px solid #1e88e5;
+        }
+
+        .catalog-header {
+            margin: 1rem 0 2rem 0;
+            text-align: center;
+        }
+        .catalog-header h2 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #0f2b3d;
+            margin-bottom: 0.5rem;
+        }
+        .catalog-header p {
+            color: #5a6e8a;
+            max-width: 650px;
+            margin: 0 auto;
+            font-size: 1rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0 3rem;
+        }
+
+        .product-card {
+            background: #ffffff;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03), 0 2px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            cursor: default;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #eef2f6;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.12);
+            border-color: #dce3ec;
+        }
+
+        /* 图片容器：相对定位，溢出隐藏，固定高度（可通过内联样式覆盖） */
+        .product-img {
+            width: 100%;
+            height: 220px;
+            background-color: #f0f2f5;
+            position: relative;
+            overflow: hidden;
+        }
+        /* 图片样式：绝对定位，可以自由 scale 和偏移 */
+        .product-img img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: auto;
+            height: auto;
+            max-width: none;
+            min-width: 100%;
+            min-height: 100%;
+            object-fit: cover;
+            transition: transform 0.2s ease;
+        }
+
+        /* 占位图样式（图片缺失时显示） */
+        .img-placeholder {
+            width: 100%;
+            height: 100%;
+            background: #e9ecef;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            text-align: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .img-placeholder span {
+            margin-top: 8px;
+            font-size: 0.7rem;
+        }
+
+        .product-info {
+            padding: 1.25rem 1.2rem 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-category {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: #1e88e5;
+            background: #eef6fc;
+            display: inline-block;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            width: fit-content;
+            margin-bottom: 0.7rem;
+        }
+        .product-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #0f2b3d;
+            line-height: 1.3;
+        }
+        .product-desc {
+            font-size: 0.85rem;
+            color: #5a6e8a;
+            margin-bottom: 1rem;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-top: auto;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e4663;
+            letter-spacing: -0.3px;
+        }
+        .product-price small {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #6b7c93;
+        }
+        .btn-detail {
+            background: transparent;
+            border: 1.5px solid #cbdde9;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2c4c6e;
+            background-color: #fafcff;
+        }
+        .btn-detail:hover {
+            background-color: #1e88e5;
+            border-color: #1e88e5;
+            color: white;
+            box-shadow: 0 4px 8px rgba(30,136,229,0.2);
+        }
+
+        .footer {
+            margin-top: 3rem;
+            text-align: center;
+            padding: 2rem 0.5rem 0.8rem;
+            border-top: 1px solid #e2e8f0;
+            color: #5b6e8c;
+            font-size: 0.85rem;
+        }
+        .footer a {
+            color: #1e88e5;
+            text-decoration: none;
+        }
+
+        .replace-tip {
+            background: #fef9e3;
+            border-left: 4px solid #f5b042;
+            padding: 0.8rem 1.2rem;
+            margin: 1rem 0;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: #b45309;
+        }
+        .param-code {
+            background: #f0f2f5;
+            font-family: monospace;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 640px) {
+            .page-wrapper { padding: 1.2rem; }
+            .top-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .nav-links { gap: 1.2rem; }
+            .catalog-header h2 { font-size: 1.8rem; }
+            .products-grid { gap: 1.2rem; }
+            .product-info { padding: 1rem; }
+        }
+        .loading-placeholder {
+            text-align: center;
+            padding: 3rem;
+            color: #7b8cae;
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <div class="top-bar">
+        <div class="logo-area">
+            <h1>📦 集臻 · 办公展厅</h1>
+            <p>全系样品 | 每张图片独立裁剪/缩放</p>
+        </div>
+        <div class="nav-links">
+            <a data-filter="all" class="active">全系列</a>
+            <a data-filter="sofa">沙发座椅</a>
+            <a data-filter="desk">桌柜系统</a>
+            <a data-filter="chair">椅子</a>
+        </div>
+    </div>
+
+    <div class="catalog-header">
+        <h2>🏢 展厅样品目录</h2>
+        <p>点击分类快速筛选 | 每张图片的显示区域、缩放比例、偏移量均可独立调节</p>
+    </div>
+
+    <div class="replace-tip">
+        🎨 <strong>如何自由调整每张图片的显示区域？</strong><br>
+        在下方 <code>products</code> 数组中，为需要调节的产品添加以下参数（均为可选）：<br>
+        • <span class="param-code">imgContainerHeight</span> → 图片容器高度，如 <code>"280px"</code><br>
+        • <span class="param-code">imgScale</span> → 图片缩放倍数，如 <code>1.2</code>（放大20%）或 <code>0.8</code>（缩小）<br>
+        • <span class="param-code">imgOffsetX</span> / <span class="param-code">imgOffsetY</span> → 水平/垂直偏移量，单位可以是 <code>px</code> 或 <code>%</code>，如 <code>"-10%"</code> 向左偏移，<code>"20px"</code> 向下偏移<br>
+        ✅ 示例：<strong>JZ-MY-005 沙发</strong> 已添加：容器高度300px、缩放1.3、偏移X="-15%"、偏移Y="-5%"，用于展示沙发的靠枕部分。
+    </div>
+
+    <div id="productGridContainer" class="products-grid">
+        <div class="loading-placeholder">加载样品数据中...</div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 展厅样品清单 | 每张图片独立裁剪区域，在 Dreamweaver 中直接修改参数即可</p>
+        <p style="margin-top: 8px; font-size: 0.75rem;">* 分类筛选：沙发座椅 / 桌柜系统 / 椅子</p>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 产品数据（共101件）
+    // 新增图片控制参数（每个产品可独立设置）：
+    //   imgContainerHeight : 容器高度（字符串，如 "280px" 或 "320px"）
+    //   imgScale           : 图片缩放倍数（数字，如 1.2 放大20%，0.8 缩小）
+    //   imgOffsetX         : 水平偏移（字符串，如 "10px" 或 "-15%"）
+    //   imgOffsetY         : 垂直偏移（字符串，如 "5%" 或 "-20px"）
+    // 不设置的参数将使用默认行为（图片完全覆盖容器，居中显示）
+    // ============================================================
+    const products = [
+        { id:1, name:"JZ-MY-005 沙发", category:"沙发座椅", desc:"3100*1030*600H | 高品质木方+高回弹海绵，布艺摩图诺曼-2，配4个靠包+2个抱枕", price:14848, image:"images/图片1.jpg",
+          imgContainerHeight:"200px", imgScale:0.1, imgOffsetX:"5%", imgOffsetY:"0%"   // 示例：放大并偏移，展示沙发靠包
+        },
+        { id:2, name:"JZ-CJ-175 茶几", category:"桌柜系统", desc:"1150*730*360H | E1级中纤板贴榆木木皮，半透工艺", price:3584, image:"images/图片2.png",imgScale:0.06 },
+        { id:3, name:"JZ-CJ-176 茶几", category:"桌柜系统", desc:"550*450H | 加厚边大理石+E1级中纤板贴木皮", price:2184, image:"images/图片3.png",imgOffsetY:"10%",imgScale:0.3 },
+        { id:4, name:"JZ-CJ-217 角几", category:"桌柜系统", desc:"圆500*480H | 不锈钢拉丝电镀黑钛底座+威尼斯棕天然大理石", price:2396, image:"images/jiaoji1.jpg" },
+        { id:5, name:"JZ-XX-078 休闲椅", category:"沙发座椅", desc:"1020*930*750H | 高回弹海绵+五金底座，布艺美迪奇圣日耳曼-07", price:6028, image:"images/xiuxianyi1.jpg" },
+        { id:6, name:"休闲椅 (摩图雪花-20)", category:"沙发座椅", desc:"740*780*640H | 高回弹海绵+五金底座，布艺摩图雪花-20", price:6024, image:"images/xiuxianyi2.jpg" },
+        { id:7, name:"浮罗拉系列休闲椅", category:"沙发座椅", desc:"570*520*765H FC-MR2莓红 | 白色塑壳+扶手塑壳软包，白色喷涂高叉脚带椅轮", price:1150, image:"images/xiuxianyi3.jpg" },
+        { id:8, name:"吧桌+右副柜", category:"桌柜系统", desc:"3800*800*1050H | TA80胡桃木皮+大理石贴纸，电动翻转插座", price:23520, image:"images/bazhuo1.jpg" },
+        { id:9, name:"D331 吧椅 (南瓜色)", category:"椅子", desc:"定型棉内埋木板，外蒙布FC3506南瓜色，铁脚烤黑沙", price:598, image:"images/bayi1.jpg" },
+        { id:10, name:"D331 吧椅 (米色)", category:"椅子", desc:"定型棉内埋木板，外蒙布FC3501米色，铁脚烤黑沙", price:598, image:"images/bayi2.jpg" },
+        { id:11, name:"金豪系列办公椅", category:"椅子", desc:"B88红黑混色整箱包装，5D扶手带脚踏，四级中管气压棒", price:3952, image:"images/jinhao.jpg" },
+        { id:12, name:"优格系列洽谈桌", category:"桌柜系统", desc:"Φ950*741H 甘草橡木+白色脚，E0级刨花板", price:590, image:"images/qiatan5.jpg" },
+        { id:13, name:"洽谈椅 (优格配套)", category:"椅子", desc:"常规尺寸，优质网布/海绵，具体配置依据展厅实物", price:2890, image:"images/qiatanchair.jpg" },
+        { id:14, name:"新巴塞罗那背柜1908", category:"桌柜系统", desc:"1955*400*800H | 科技咖啡胡桃开放漆+卡其灰三胺板，铝装饰边", price:5724, image:"images/beigui.jpg" },
+        { id:15, name:"斯博肯主管桌(右副台)", category:"桌柜系统", desc:"2000*1800*750H 甘草橡木 | E0刨花板，五边形桌腿，翻盖线盒", price:5400, image:"images/zhuguanzhuo.jpg" },
+        { id:16, name:"斯博肯二代主管桌", category:"桌柜系统", desc:"2000*1800*750H 甘草橡木白色桌脚，铝合金翻盖线盒", price:4460, image:"images/sboke2.jpg" },
+        { id:17, name:"诺上系列文件柜", category:"桌柜系统", desc:"2200*425*1810H M-23甘草橡木 | 按弹式开门，内置挂衣钩", price:4360, image:"images/wenjian1.jpg" },
+        { id:18, name:"A1-H 大班椅", category:"椅子", desc:"高弹性特网，6D铝合金升降扶手，智能重量感应，铝合金脚", price:3242, image:"images/a1h.jpg" },
+        { id:19, name:"A1 中班椅", category:"椅子", desc:"背座高弹特网，6D扶手，智能感应底盘，350MM铝合金脚", price:3136, image:"images/a1.jpg" },
+        { id:20, name:"途瑞系列对桌6人位", category:"桌柜系统", desc:"4200*1212*750H 暖白+摩卡慕斯钢脚，桌上屏扪布，总价5986", price:5986, image:"images/turui6.jpg" },
+        { id:21, name:"鸿蒙系列对桌6人位", category:"桌柜系统", desc:"4200*1240*750H，三胺板+钢脚白色，铝合金翻盖插座，总价4574", price:4574, image:"images/hongmeng6.jpg" },
+        { id:22, name:"对桌四人位 (印象枫木)", category:"桌柜系统", desc:"2800*1400*750 屏风扪布+走线槽，含三抽活动柜，总价5888", price:5888, image:"images/sirenwei1.jpg" },
+        { id:23, name:"斯博肯二代职员桌(四人位)", category:"桌柜系统", desc:"2800*1400*750，25mm斜边封边，集成插座+桌上屏，总价6206", price:6206, image:"images/sbokezhiyuan.jpg" },
+        { id:24, name:"对桌四人位 (倒圆角款)", category:"桌柜系统", desc:"3000*1400*750，微笑孔+双面钢制线盒，总价10408", price:10408, image:"images/sirenwei2.jpg" },
+        { id:25, name:"升降桌", category:"桌柜系统", desc:"W1400*D700*H600-1250，三节圆柱升降柱，压铸铝合金斜撑脚", price:5156, image:"images/shengjiang.jpg" },
+        { id:26, name:"FG-八门智能柜(主柜)", category:"桌柜系统", desc:"900*450*1940H 暖白Y04，支持刷脸刷卡", price:7618, image:"images/zhinenggui.jpg" },
+        { id:27, name:"FG-八门智能柜(副柜)", category:"桌柜系统", desc:"900*450*1940H 暖白Y04，智能柜副柜", price:3998, image:"images/zhinenggui2.jpg" },
+        { id:28, name:"钢制矮柜", category:"桌柜系统", desc:"900*450*1053H 暖白，塑料扣手+叶片锁，可调隔板", price:1160, image:"images/aigui.jpg" },
+        { id:29, name:"钢制三抽矮柜", category:"桌柜系统", desc:"900*450*1053H 暖白，联动锁，三节导轨，防倾倒", price:2100, image:"images/sanchou.jpg" },
+        { id:30, name:"CK5-BBF三抽活动柜", category:"桌柜系统", desc:"W390*D520*H600 亚光白，0.7mm冷轧钢板，智慧管理锁", price:400, image:"images/huodonggui.jpg" },
+        { id:31, name:"斯博肯三抽活动柜", category:"桌柜系统", desc:"400*500*550 雪山白，顶板红色钣金", price:1180, image:"images/sbokehuodong.jpg" },
+        { id:32, name:"悦享LUX-H-3AN职员椅(灰框)", category:"椅子", desc:"进口恩特斯网，可调腰枕，3D扶手，一杆底盘", price:1120, image:"images/yuexiang1.jpg" },
+        { id:33, name:"悦享LUX-H-3AN职员椅(黑框)", category:"椅子", desc:"配置同上，黑色框架", price:980, image:"images/yuexiang2.jpg" },
+        { id:34, name:"悦享LUX-M-3AN(灰框)", category:"椅子", desc:"背座框架PA+GF，韩国网布，TPE腰枕", price:1060, image:"images/yuexiangm1.jpg" },
+        { id:35, name:"悦享LUX-M-3AN(黑框)", category:"椅子", desc:"同上，黑色框架", price:920, image:"images/yuexiangm2.jpg" },
+        { id:36, name:"智迪UM-H-3AN职员椅(灰框)", category:"椅子", desc:"头枕高回弹棉/西皮，背网进口，TPE弹性腰枕", price:1060, image:"images/zhidih.jpg" },
+        { id:37, name:"智迪UM-H-3AN职员椅(黑框)", category:"椅子", desc:"黑色框，其余配置相同", price:920, image:"images/zhidihblack.jpg" },
+        { id:38, name:"智迪UM-M-3AN职员椅(灰框)", category:"椅子", desc:"无头枕，背网加弹性腰枕, 3D扶手", price:1000, image:"images/zhidim.jpg" },
+        { id:39, name:"智迪UM-M-3AN职员椅(黑框)", category:"椅子", desc:"黑框简约，高透气网布", price:860, image:"images/zhidimblack.jpg" },
+        { id:40, name:"职员椅高背 D266HF", category:"椅子", desc:"灰白框/带脚踏，2D升降扶手，三档锁定", price:1170, image:"images/d266hf.jpg" },
+        { id:41, name:"职员椅中背 D266MF", category:"椅子", desc:"灰白框，无脚踏，2D扶手，底盘三档锁定", price:898, image:"images/d266mf.jpg" },
+        { id:42, name:"职员椅高背 D265HF", category:"椅子", desc:"灰白框，头枕+脚踏，2D扶手", price:1162, image:"images/d265hf.jpg" },
+        { id:43, name:"职员椅中背 D265MF", category:"椅子", desc:"灰白框，无头枕，固定底盘", price:890, image:"images/d265mf.jpg" },
+        { id:44, name:"F6 中班椅", category:"椅子", desc:"网背+高回弹定型棉坐垫，白色背框，智能感应底盘", price:1276, image:"images/f6.jpg" },
+        { id:45, name:"胜利1号 V1中班椅", category:"椅子", desc:"黑色框铝脚，智能感应椅背，4定位滑板", price:2576, image:"images/v1.jpg" },
+        { id:46, name:"职员椅(灰框带脚踏大角度)", category:"椅子", desc:"3D头枕，2D扶手，座垫深度调节，后仰145°", price:900, image:"images/zhiyuanyiap.jpg" },
+        { id:47, name:"职员椅(黑色不带脚踏)", category:"椅子", desc:"优质网布，C型扶手，ET单杆底盘，四级气压棒", price:658, image:"images/zhiyuanblack.jpg" },
+        { id:48, name:"赛雷系列办公椅", category:"椅子", desc:"PA+GF30框架，特级网布，3D扶手，B025线控底盘", price:1506, image:"images/sailei.jpg" },
+        { id:49, name:"T09系列办公椅(铝合金脚)", category:"椅子", desc:"黑框一体式头枕，自动追背，线控自载重底盘", price:2160, image:"images/t09.jpg" },
+        { id:50, name:"T06系列办公椅", category:"椅子", desc:"灰白框悬浮双背，PVC软面3D扶手，线控滑动底盘", price:1320, image:"images/t06.jpg" },
+        { id:51, name:"T08系列办公椅", category:"椅子", desc:"高背可调头枕，进口网布，3D扶手，台湾东钰底盘", price:1852, image:"images/t08.jpg" },
+        { id:52, name:"MC-1179E-Ⅰ 休闲椅", category:"椅子", desc:"粉色头枕+浅橙色椅背，白框，太极逍遥底盘", price:1498, image:"images/1179.jpg" },
+        { id:53, name:"Flow550T (太极快调铝版)", category:"椅子", desc:"乳胶棉+植绒特网，魔术桌板扶手，座背联动底盘", price:4096, image:"images/flow550t.jpg" },
+        { id:54, name:"Flow550 (网座铝合金背支架)", category:"椅子", desc:"植绒特网白色，魔术臂线控扶手，座背联动底盘", price:3514, image:"images/flow550a.jpg" },
+        { id:55, name:"Flow550 (棉座尼龙背支架)", category:"椅子", desc:"黑色布料+植绒特网，魔术臂扶手，快调底盘", price:2962, image:"images/flow550b.jpg" },
+        { id:56, name:"Flow530 (尼龙版)", category:"椅子", desc:"灰色乳胶棉头枕，特网白色，4D大扶手", price:2284, image:"images/flow530.jpg" },
+        { id:57, name:"至纯喜马拉雅大班椅", category:"椅子", desc:"喜马拉雅鳄鱼纹，碳纤挂衣架，5D扶手，铝合金抛光脚", price:10600, image:"images/himalaya.jpg" },
+        { id:58, name:"PF2-AG 高端网椅", category:"椅子", desc:"灰框5D扶手，固定躺舒宝，动态仿生脊椎底盘", price:4920, image:"images/pf2.jpg" },
+        { id:59, name:"A1神州1号 (A1-H高配)", category:"椅子", desc:"头背座高弹网，6D铝合金扶手，智能重量感应", price:3242, image:"images/shenzhou1.jpg" },
+        { id:60, name:"摩奇客系列高管桌(右副台)", category:"桌柜系统", desc:"2400*2200*760 焦茶白橡木，超纤皮垫，隐藏式翻盖线盒", price:16000, image:"images/moqike.jpg" },
+        { id:61, name:"摩奇客系列文件柜", category:"桌柜系统", desc:"3194*450*2018H 焦茶白橡木，反弹开门，伸缩挂衣杆", price:20300, image:"images/moqikegui.jpg" },
+        { id:62, name:"优E2 IOOE2 高端椅", category:"椅子", desc:"高弹网布，FPC新料框架，5D扶手，100mm气压棒", price:4920, image:"images/youe2.jpg" },
+        { id:63, name:"B1百川一号中班椅(青皮棕)", category:"椅子", desc:"青皮棕色23PU皮，升降扶手，智能感应底盘", price:2320, image:"images/b1qingpi.jpg" },
+        { id:64, name:"B1百川一号中班椅(真皮)", category:"椅子", desc:"全真皮包裹，工程塑料背框，4定位滑板", price:3200, image:"images/b1zhenpi.jpg" },
+        { id:65, name:"HB海滨系列三人沙发", category:"沙发座椅", desc:"2420*930*830 西皮杏仁灰，松木框架+东亚高回弹海绵", price:4840, image:"images/haibinsf.jpg" },
+        { id:66, name:"致和长茶几", category:"桌柜系统", desc:"1200*600*420，E0级刨花板，斜切油漆饰面", price:1140, image:"images/zhihe.jpg" },
+        { id:67, name:"砚铭系列主管桌(右副台)", category:"桌柜系统", desc:"2400*2120*760 松灰银橡木，铝压铸桌脚，亚克力挡板", price:10500, image:"images/yanming.jpg" },
+        { id:68, name:"韫美系列文件柜", category:"桌柜系统", desc:"2225*486*2000 松灰银橡木，按弹衣柜+滑动挂衣杆", price:8700, image:"images/yunmei.jpg" },
+        { id:69, name:"雄鹰i9 网椅", category:"椅子", desc:"高弹网布，FPC框架，5D扶手，尼龙加纤结构", price:3520, image:"images/xiongying.jpg" },
+        { id:70, name:"F1-BV 班前椅 (真皮)", category:"椅子", desc:"米色真皮，黑色背框，铝合金抛光扶手，电镀弓形架", price:2416, image:"images/f1zhenpi.jpg" },
+        { id:71, name:"F1-BV 班前椅 (PU皮)", category:"椅子", desc:"PU皮，经济型配置，黑色背框，弓形架", price:1500, image:"images/f1pu.jpg" },
+        { id:72, name:"莫尔缇三人位沙发", category:"沙发座椅", desc:"2090*800*810 真皮宝石黑，32密度海绵，E0多层板", price:4300, image:"images/moerti.jpg" },
+        { id:73, name:"谱美系列方茶几", category:"桌柜系统", desc:"600*600*400 松灰银橡木，科技木皮，可拼接", price:960, image:"images/pumei.jpg" },
+        { id:74, name:"塞纳升降班台(左副台)", category:"桌柜系统", desc:"2200*1800*750 咖啡胡桃+卡其灰，镜面不锈钢脚，捷昌升降器", price:9154, image:"images/saina.jpg" },
+        { id:75, name:"优U-G 高端网椅", category:"椅子", desc:"T-168粉色网，灰框5D扶手，塑胶椅脚", price:3852, image:"images/youug.jpg" },
+        { id:76, name:"NATAL网背培训椅(进口面料)", category:"椅子", desc:"黑色尼龙背框，网布面料，固定扶手，黑色喷涂椅架", price:990, image:"images/natal1.jpg" },
+        { id:77, name:"躺椅+脚踏 (V-05米灰)", category:"沙发座椅", desc:"880*860*840 / 脚踏650*610*435，全皮包裹，高密度切割棉", price:6824, image:"images/tangyi.jpg" },
+        { id:78, name:"莱茵茶台(桶箱在右)", category:"桌柜系统", desc:"3000*900*750H，黑色意大利油漆，黑色铝框玻璃门", price:17744, image:"images/laiyin.jpg" },
+        { id:79, name:"明台系列文件柜", category:"桌柜系统", desc:"3550*550*2145H 焦茶白橡木，45°斜切，钢化玻璃上翻门", price:26800, image:"images/mingtai.jpg" },
+        { id:80, name:"至纯之夜大班椅", category:"椅子", desc:"喜马拉雅鳄鱼纹，碳纤挂衣架，5D扶手，铝合金抛光", price:10600, image:"images/zhicunzhiye.jpg" },
+        { id:81, name:"P1-L 熊猫椅", category:"椅子", desc:"铝合金背框，订制真皮，单手柄智能感应跑车底盘", price:7400, image:"images/p1l.jpg" },
+        { id:82, name:"NATAL网背培训椅(国产面料)", category:"椅子", desc:"白灰色尼龙背框，座垫零胶工艺，白灰色固定扶手", price:940, image:"images/natal2.jpg" },
+        { id:83, name:"沙发休闲椅(已下市仅参考)", category:"沙发座椅", desc:"牛皮+PVC，腰部气囊按摩，双电机锂电池", price:5400, image:"images/xiuxian.jpg" },
+        { id:84, name:"明台系列三人位沙发(西皮)", category:"沙发座椅", desc:"2660*1000*840 橘橙/太空灰，30密海绵，黑色可调塑料脚", price:4250, image:"images/mingtai3xs.jpg" },
+        { id:85, name:"明台系列三人位沙发(真皮)", category:"沙发座椅", desc:"进口黄牛皮，高回弹海绵，实木框架", price:9390, image:"images/mingtai3zp.jpg" },
+        { id:86, name:"明台系列单人沙发(西皮)", category:"沙发座椅", desc:"1255*1000*840 橘橙色可选，黑色塑料脚", price:2450, image:"images/mingtaid1.jpg" },
+        { id:87, name:"明台系列单人沙发(真皮)", category:"沙发座椅", desc:"全真皮包裹，精致缝线，舒适坐感", price:4890, image:"images/mingtaidzp.jpg" },
+        { id:88, name:"明台系列长茶几", category:"桌柜系统", desc:"1600*800*420 焦茶白橡木，45°对接斜切面", price:4450, image:"images/mingtaiCJ.jpg" },
+        { id:89, name:"明台系列方茶几", category:"桌柜系统", desc:"800*800*420 同系列设计，简洁大气", price:2350, image:"images/mingtaifcj.jpg" },
+        { id:90, name:"定制茶水台", category:"桌柜系统", desc:"650*415*500H 北美进口白蜡木实木", price:2530, image:"images/chashui.jpg" },
+        { id:91, name:"谱维系列会议桌", category:"桌柜系统", desc:"3600*1400*760 麦禾橡木，3D吸附木皮，轨道插座，亮面抛光桌脚", price:9960, image:"images/puwei.jpg" },
+        { id:92, name:"F1天鹅椅(大班椅真皮)", category:"椅子", desc:"真皮配高回弹定型棉坐垫，铝合金抛光扶手，4定位底盘", price:3272, image:"images/tianeyizp.jpg" },
+        { id:93, name:"F1天鹅椅(PU皮)", category:"椅子", desc:"F8棕色PU皮，黑色框架，经济型", price:2030, image:"images/tianeyipu.jpg" },
+        { id:94, name:"A1神州1号大班椅(真皮黑框铝脚)", category:"椅子", desc:"全真皮，6D扶手，智能感应，350铝脚", price:4362, image:"images/shenzhouzhenpi.jpg" },
+        { id:95, name:"A1神州1号大班椅(西皮黑框铝脚)", category:"椅子", desc:"西皮材质，性价比款，同款功能底盘", price:3520, image:"images/shenzhouxipi.jpg" },
+        { id:96, name:"GQS-06 演讲台", category:"桌柜系统", desc:"630*460*1220H 晨曦白绒面MFC，钢架咖啡砂，刹车轮", price:1480, image:"images/yanjiang.jpg" },
+        { id:97, name:"矩形白板A1", category:"桌柜系统", desc:"1180*2040 搪瓷钢书写板，磁力安装，赠笔筒", price:3000, image:"images/baiban.jpg" },
+        { id:98, name:"503折叠椅", category:"椅子", desc:"尼龙座壳，铝合金+钢脚架，PP背框，灰色", price:384, image:"images/zhedie.jpg" },
+        { id:99, name:"RC-1123E 人体工学椅", category:"椅子", desc:"3D头枕，特网白色，自适应腰靠，魔术臂3D扶手，隐藏搁脚", price:0, image:"images/rc1123e.jpg", priceNote:"电询" },
+        { id:100, name:"RC-1171E-B 网椅", category:"椅子", desc:"随动撑腰，魔术臂扶手，四级气压棒，线控底盘", price:0, image:"images/rc1171e.jpg", priceNote:"电询" },
+        { id:101, name:"B1百川一号 (B1A-B灰色网)", category:"椅子", desc:"灰色背框网布，自动感应椅背，升降扶手", price:0, image:"images/b1wang.jpg", priceNote:"展厅参考" }
+    ];
+
+    // 处理图片加载失败时的占位符
+    function handleImageError(imgElement, productName) {
+        const parent = imgElement.parentNode;
+        const placeholder = document.createElement('div');
+        placeholder.className = 'img-placeholder';
+        placeholder.innerHTML = `🖼️<br><span>${productName || '待替换图片'}</span><span style="font-size:10px;">请放入 images/ 对应文件</span>`;
+        parent.replaceChild(placeholder, imgElement);
+    }
+
+    // 分类筛选映射
+    function getFilteredProducts(filterType) {
+        if (filterType === 'all') return products;
+        if (filterType === 'sofa') return products.filter(p => p.category === "沙发座椅");
+        if (filterType === 'desk') return products.filter(p => p.category === "桌柜系统");
+        if (filterType === 'chair') return products.filter(p => p.category === "椅子");
+        return products;
+    }
+
+    // 应用图片自定义参数：缩放、偏移、容器高度
+    function applyImageCustomization(imgContainer, imgElement, product) {
+        // 1. 容器高度
+        if (product.imgContainerHeight) {
+            imgContainer.style.height = product.imgContainerHeight;
+        }
+        // 2. 计算 transform 值：先确保默认居中定位 (translate(-50%, -50%))，然后叠加缩放和偏移
+        let transformValue = `translate(-50%, -50%)`;
+        if (product.imgScale && product.imgScale !== 1) {
+            transformValue += ` scale(${product.imgScale})`;
+        }
+        let offsetX = product.imgOffsetX || "0px";
+        let offsetY = product.imgOffsetY || "0px";
+        // 为了支持额外的偏移，我们需要在已有 transform 基础上再叠加位移？
+        // 简单做法：将偏移直接加到 translate 后面，因为 translate(-50%,-50%) 后叠加 translate(x,y) 即可
+        // 但是注意如果已经有 scale，位移会受 scale 影响，但这是预期效果（偏移量按缩放后的比例移动）
+        if (offsetX !== "0px" || offsetY !== "0px") {
+            transformValue += ` translate(${offsetX}, ${offsetY})`;
+        }
+        imgElement.style.transform = transformValue;
+    }
+
+    function renderProducts(filterType = 'all') {
+        const container = document.getElementById("productGridContainer");
+        if (!container) return;
+        const filtered = getFilteredProducts(filterType);
+        container.innerHTML = "";
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="loading-placeholder" style="grid-column:1/-1;">暂无此类产品，请切换分类查看 🪑</div>`;
+            return;
+        }
+        filtered.forEach(p => {
+            const card = document.createElement("div");
+            card.className = "product-card";
+
+            // 图片容器
+            const imgDiv = document.createElement("div");
+            imgDiv.className = "product-img";
+            // 如果产品指定了容器高度，直接设置 style
+            if (p.imgContainerHeight) {
+                imgDiv.style.height = p.imgContainerHeight;
+            }
+
+            const imgSrc = p.image && p.image.trim() ? p.image : "";
+            if (imgSrc) {
+                const img = document.createElement("img");
+                img.src = imgSrc;
+                img.alt = p.name;
+                img.loading = "lazy";
+                img.onerror = function() { handleImageError(this, p.name); };
+                imgDiv.appendChild(img);
+                // 等图片加载完成后应用缩放偏移（图片自然尺寸已知，但其实不需要等待，直接用即可）
+                // 由于 transform 不依赖图片尺寸，可直接设置
+                applyImageCustomization(imgDiv, img, p);
+            } else {
+                // 无图片路径显示占位符
+                const placeholder = document.createElement('div');
+                placeholder.className = 'img-placeholder';
+                placeholder.innerHTML = `🖼️<br><span>${p.name}</span><span style="font-size:10px;">未设置图片路径</span>`;
+                imgDiv.appendChild(placeholder);
+            }
+
+            const infoDiv = document.createElement("div");
+            infoDiv.className = "product-info";
+            const categorySpan = document.createElement("span");
+            categorySpan.className = "product-category";
+            categorySpan.textContent = p.category || "办公家具";
+            const titleH3 = document.createElement("h3");
+            titleH3.className = "product-title";
+            titleH3.textContent = p.name;
+            let descText = p.desc || "规格详情见展厅实物";
+            if (p.priceNote) descText += ` (${p.priceNote})`;
+            const descP = document.createElement("p");
+            descP.className = "product-desc";
+            descP.textContent = descText;
+            
+            const priceRow = document.createElement("div");
+            priceRow.className = "price-row";
+            const priceSpan = document.createElement("span");
+            priceSpan.className = "product-price";
+            let priceVal = (typeof p.price === "number" && p.price > 0) ? p.price : 0;
+            if (priceVal > 0) priceSpan.innerHTML = `¥${priceVal.toFixed(2)} <small>RMB</small>`;
+            else priceSpan.innerHTML = `¥ 询价 <small>面议</small>`;
+            const detailBtn = document.createElement("button");
+            detailBtn.className = "btn-detail";
+            detailBtn.textContent = "查看详情";
+            detailBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                alert(`📌 ${p.name}\n🏷️ 类别：${p.category}\n📐 描述：${p.desc}\n💰 参考价：${priceVal>0? '¥'+priceVal.toFixed(2):'请联系销售'}`);
+            });
+            priceRow.appendChild(priceSpan);
+            priceRow.appendChild(detailBtn);
+            infoDiv.appendChild(categorySpan);
+            infoDiv.appendChild(titleH3);
+            infoDiv.appendChild(descP);
+            infoDiv.appendChild(priceRow);
+            card.appendChild(imgDiv);
+            card.appendChild(infoDiv);
+            container.appendChild(card);
+        });
+    }
+
+    function bindNavEvents() {
+        const navLinks = document.querySelectorAll('.nav-links a');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const filterValue = this.getAttribute('data-filter');
+                navLinks.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                renderProducts(filterValue);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        bindNavEvents();
+        renderProducts('all');
+    });
+</script>
+</body>
+</html>
